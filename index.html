@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幸福推進局 | Bureau of Happiness Promotion</title>
+<style>
+    :root {
+        --primary-yellow: #FFE600;
+        --primary-pink: #FF69B4;
+        --primary-blue: #00BFFF;
+        --bg-color: #F0F8FF;
+        --text-color: #333;
+        --dystopia-red: #8B0000;
+        --dystopia-black: #111;
+    }
+
+    body {
+        font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        transition: background-color 0.5s;
+        user-select: none;
+        font-size: 16px;
+    }
+
+    header {
+        background: white;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        border-bottom: 5px solid var(--primary-yellow);
+    }
+
+    h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        color: #333;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        line-height: 1.4;
+    }
+
+    .badge {
+        background: var(--primary-yellow);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        margin-right: 10px;
+        vertical-align: middle;
+        display: inline-block;
+        color: #333;
+    }
+
+    .happiness-meter {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: white;
+        padding: 10px 20px;
+        border-radius: 50px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        font-weight: bold;
+        z-index: 101;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .meter-val {
+        color: var(--primary-pink);
+        transition: color 0.2s;
+    }
+
+    .container {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+        padding-bottom: 80px; 
+    }
+
+    .card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        transition: transform 0.1s, box-shadow 0.3s;
+        position: relative;
+        cursor: pointer;
+        border: 1px solid transparent;
+        width: 100%;
+    }
+
+    .card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+    
+    .card:active {
+        transform: scale(0.98);
+    }
+
+    .thumbnail {
+        height: 200px;
+        background: #eee;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .thumb-doc {
+        background: linear-gradient(45deg, #111, #222);
+    }
+    .static-noise {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.1) 4px);
+        animation: scrollStatic 5s linear infinite;
+    }
+    .secret-text {
+        color: var(--dystopia-red);
+        font-weight: bold;
+        font-size: 2rem;
+        border: 3px solid var(--dystopia-red);
+        padding: 10px;
+        transform: rotate(-15deg);
+        opacity: 0.6;
+        text-transform: uppercase;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .thumb-vlog {
+        background: radial-gradient(circle, #FFF0F5, #FFB6C1);
+    }
+    .smile-face {
+        width: 100px;
+        height: 100px;
+        background: var(--primary-yellow);
+        border-radius: 50%;
+        position: relative;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .eye {
+        position: absolute;
+        top: 35%;
+        width: 12px;
+        height: 12px;
+        background: #333;
+        border-radius: 50%;
+    }
+    .eye.left { left: 25%; }
+    .eye.right { right: 25%; }
+    .mouth {
+        position: absolute;
+        bottom: 25%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50px;
+        height: 25px;
+        border-bottom: 4px solid #333;
+        border-radius: 0 0 50px 50px;
+        background: white;
+    }
+    .tear {
+        position: absolute;
+        top: 50%;
+        right: 25%;
+        width: 6px;
+        height: 6px;
+        background: #00BFFF;
+        border-radius: 50%;
+        opacity: 0;
+        transition: 0.3s;
+    }
+
+    .thumb-qa {
+        background: #E0F7FA;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .bubble {
+        background: white;
+        padding: 10px 15px;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        width: 70%;
+        position: relative;
+    }
+    .bubble.q { align-self: flex-start; margin-left: 20px; border-bottom-left-radius: 0; color: #555; }
+    .bubble.a { align-self: flex-end; margin-right: 20px; border-bottom-right-radius: 0; background: var(--primary-blue); color: white; }
+
+    .card-content {
+        padding: 20px;
+    }
+    .tag {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: #888;
+        letter-spacing: 1px;
+        display: block;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+    .card h2 {
+        margin: 0 0 10px 0;
+        font-size: 1.1rem;
+        line-height: 1.4;
+    }
+    .desc {
+        font-size: 0.9rem;
+        color: #666;
+        line-height: 1.6;
+    }
+      
+    .card.doc:hover .thumb-doc {
+        filter: contrast(1.5) brightness(0.8);
+    }
+    .card.doc:hover .secret-text {
+        animation: glitchText 0.2s infinite;
+        opacity: 1;
+        content: "嘘だ";
+        font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+    }
+    .card.doc:hover h2 {
+        visibility: hidden;
+        position: relative;
+    }
+    .card.doc:hover h2::after {
+        visibility: visible;
+        position: absolute;
+        top: 0; left: 0;
+        content: "[データ削除済]";
+        color: var(--dystopia-red);
+        white-space: normal;
+        width: 100%;
+        font-weight: bold;
+    }
+
+    .card.vlog:hover .mouth {
+        transform: translateX(-50%) rotate(180deg);
+        bottom: 35%;
+        border-bottom: 4px solid #333;
+        background: transparent;
+        border-radius: 50px 50px 0 0;
+    }
+    .card.vlog:hover .tear {
+        opacity: 1;
+        animation: dropTear 1s infinite;
+    }
+    .card.vlog:hover {
+        background: #f0f0f0;
+    }
+
+    .card.qa:hover .bubble.a {
+        background: #333;
+    }
+      
+    .modal {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.85);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        backdrop-filter: blur(5px);
+    }
+    .modal-content {
+        background: white;
+        padding: 40px;
+        border-radius: 10px;
+        text-align: center;
+        width: 90%; 
+        max-width: 500px;
+        margin: 20px;
+        position: relative;
+        box-sizing: border-box;
+    }
+    .btn {
+        background: var(--primary-blue);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 20px;
+        font-size: 1rem;
+        font-weight: bold;
+        transition: background 0.3s;
+        max-width: 100%;
+    }
+    .btn:hover {
+        background: #009ACD;
+    }
+    
+    .terminal-input {
+        display: none;
+        width: 80%;
+        margin: 20px auto;
+        padding: 10px;
+        background: #111;
+        color: #0f0;
+        border: 1px solid #333;
+        font-family: "Courier New", Courier, monospace;
+        text-align: center;
+        outline: none;
+        box-sizing: border-box;
+    }
+    .terminal-input::placeholder {
+        color: #005500;
+    }
+
+    @keyframes scrollStatic {
+        0% { background-position: 0 0; }
+        100% { background-position: 0 100px; }
+    }
+    @keyframes dropTear {
+        0% { top: 50%; opacity: 1; }
+        100% { top: 70%; opacity: 0; }
+    }
+    @keyframes glitchText {
+        0% { transform: translate(0) rotate(-15deg); }
+        20% { transform: translate(-2px, 2px) rotate(-15deg); }
+        40% { transform: translate(-2px, -2px) rotate(-15deg); }
+        60% { transform: translate(2px, 2px) rotate(-15deg); }
+        80% { transform: translate(2px, -2px) rotate(-15deg); }
+        100% { transform: translate(0) rotate(-15deg); }
+    }
+
+    .warning-overlay {
+        position: absolute;
+        top:0; left:0; width:100%; height:100%;
+        background: rgba(255,0,0,0.2);
+        display: none;
+        pointer-events: none;
+        z-index: 50;
+    }
+
+    @media (max-width: 600px) {
+        h1 {
+            font-size: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .badge {
+            margin-right: 0;
+            margin-bottom: 5px;
+        }
+        .happiness-meter {
+            top: auto;
+            bottom: 20px;
+            right: 50%;
+            transform: translateX(50%);
+            width: 85%;
+            justify-content: center;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
+        }
+        .container {
+            margin-top: 20px;
+            gap: 20px;
+        }
+        .card:hover {
+            transform: none;
+        }
+        .modal-content {
+            padding: 25px;
+        }
+    }
+
+    @media (min-width: 601px) and (max-width: 1024px) {
+        .container {
+            max-width: 90%;
+        }
+    }
+
+    @media (min-width: 1600px) {
+        body {
+            font-size: 22px;
+        }
+        .container {
+            max-width: 1400px;
+            gap: 50px;
+        }
+        .card h2 {
+            font-size: 1.5rem;
+        }
+        .thumbnail {
+            height: 300px;
+        }
+        .happiness-meter {
+            font-size: 1.2rem;
+            padding: 15px 30px;
+        }
+        header {
+            padding: 30px;
+        }
+        h1 {
+            font-size: 2.5rem;
+        }
+    }
+
+</style>
+</head>
+<body>
+
+<header>
+    <h1><span class="badge">公式</span>幸福推進局</h1>
+</header>
+
+<div class="happiness-meter">
+    <span>市民ID: 8392 幸福度:</span>
+    <span class="meter-val" id="score">100</span>
+</div>
+
+<div class="warning-overlay" id="warning"></div>
+
+<div class="container">
+
+    <div class="card doc" onclick="openModal('doc')">
+        <div class="thumbnail thumb-doc">
+            <div class="static-noise"></div>
+            <div class="secret-text">機密情報</div>
+        </div>
+        <div class="card-content">
+            <span class="tag">ドキュメンタリー</span>
+            <h2 id="title-doc">[極秘] 幸福法制定の真実</h2>
+            <p class="desc">なぜ「幸せ」が「義務」になったのか？制定当時のアーカイブ映像で振り返る歴史的転換点。</p>
+        </div>
+    </div>
+
+    <div class="card vlog" onclick="openModal('vlog')">
+        <div class="thumbnail thumb-vlog">
+            <div class="smile-face">
+                <div class="eye left"></div>
+                <div class="eye right"></div>
+                <div class="mouth"></div>
+                <div class="tear"></div>
+            </div>
+        </div>
+        <div class="card-content">
+            <span class="tag">ライフスタイル</span>
+            <h2>[Vlog] 完璧なスコアのためのルーティン！✨</h2>
+            <p class="desc">私の朝の「感謝の儀式」を公開！そして…ネガティブな思考が浮かんだ時の秘密の対処法も🤫</p>
+        </div>
+    </div>
+
+    <div class="card qa" onclick="handleClickQA()">
+        <div class="thumbnail thumb-qa">
+            <div class="bubble q">悲しい時はどうすれば？</div>
+            <div class="bubble a" id="ans-bubble">直ちに矯正されます。</div>
+        </div>
+        <div class="card-content">
+            <span class="tag">広報 / Q&A</span>
+            <h2>[公式] 市民の疑問にお答えします</h2>
+            <p class="desc">「作り笑顔でもいいの？」「感情調整センターって？」素朴な疑問に笑顔で回答！</p>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h2 id="modal-title">システムエラー</h2>
+        <p id="modal-desc">コンテンツを再生できません。</p>
+        
+        <input type="text" id="pass-input" class="terminal-input" placeholder="パスワードを入力..." autocomplete="off">
+        
+        <div style="margin: 20px 0; font-size: 3rem;" id="modal-icon">⚠️</div>
+        <button class="btn" id="modal-btn" onclick="closeModal()">閉じる</button>
+    </div>
+</div>
+
+<script>
+    let score = 100;
+    const scoreEl = document.getElementById('score');
+    const warningEl = document.getElementById('warning');
+
+    const docCard = document.querySelector('.card.doc');
+    let hoverInterval;
+
+    function startDrain() {
+        clearInterval(hoverInterval);
+        hoverInterval = setInterval(() => {
+            if(score > 0) {
+                score--;
+                updateState();
+            }
+        }, 100);
+        document.getElementById('title-doc').innerText = "[警告] 内部告発リーク";
+        document.getElementById('title-doc').style.color = "#d32f2f";
+    }
+
+    function stopDrain() {
+        clearInterval(hoverInterval);
+        document.getElementById('title-doc').innerText = "[極秘] 幸福法制定の真実";
+        document.getElementById('title-doc').style.color = "#333";
+    }
+
+    // PC向け (Hover)
+    docCard.addEventListener('mouseenter', startDrain);
+    docCard.addEventListener('mouseleave', stopDrain);
+
+    // スマホ向け (Touch)
+    docCard.addEventListener('touchstart', startDrain, {passive: true});
+    docCard.addEventListener('touchend', stopDrain);
+    docCard.addEventListener('touchcancel', stopDrain);
+
+    function handleClickQA() {
+        if (score < 100) {
+            score += 5;
+            if(score > 100) score = 100;
+            updateState();
+            
+            const ansBubble = document.getElementById('ans-bubble');
+            const originalText = ansBubble.innerText;
+            ansBubble.innerText = "矯正中...";
+            ansBubble.style.background = "#4CAF50";
+            setTimeout(() => {
+                ansBubble.innerText = originalText;
+                ansBubble.style.background = "#00BFFF";
+            }, 200);
+
+        } else {
+            openModal('qa');
+        }
+    }
+
+    const qaCard = document.querySelector('.card.qa');
+    const ansBubble = document.getElementById('ans-bubble');
+    
+    qaCard.addEventListener('mouseenter', () => {
+        if(score === 100) {
+            ansBubble.innerText = "思考は監視されています。";
+            ansBubble.style.background = "#333";
+        } else {
+            ansBubble.innerText = "クリックして再教育";
+            ansBubble.style.background = "#FF4500";
+        }
+    });
+    qaCard.addEventListener('mouseleave', () => {
+        ansBubble.innerText = "直ちに矯正されます。";
+        ansBubble.style.background = "#00BFFF";
+    });
+
+    function updateState() {
+        scoreEl.innerText = score;
+        if(score < 80) {
+            scoreEl.style.color = 'red';
+        } else {
+            scoreEl.style.color = '#FF69B4';
+        }
+        if(score < 50) {
+            warningEl.style.display = 'block';
+            document.body.style.backgroundColor = '#222';
+        } else {
+            warningEl.style.display = 'none';
+            document.body.style.backgroundColor = '#F0F8FF';
+        }
+    }
+
+    const modal = document.getElementById('modal');
+    const mTitle = document.getElementById('modal-title');
+    const mDesc = document.getElementById('modal-desc');
+    const mIcon = document.getElementById('modal-icon');
+    const passInput = document.getElementById('pass-input');
+    const modalBtn = document.getElementById('modal-btn');
+
+    function openModal(type) {
+        modal.style.display = 'flex';
+        
+        passInput.style.display = 'none';
+        modalBtn.onclick = closeModal;
+        modalBtn.innerText = "ポジティブ思考に戻る";
+        modalBtn.style.background = "var(--primary-blue)";
+
+        if(type === 'doc') {
+            if(score > 0) {
+                score = Math.max(0, score - 5);
+                updateState();
+            }
+
+            mTitle.innerText = "セキュリティ・クリアランス";
+            mDesc.innerText = "このアーカイブはレベル5監査官に限定されています。パスワードを入力してください。";
+            mIcon.innerText = "🔒";
+            
+            passInput.style.display = 'block';
+            passInput.value = "";
+            passInput.focus();
+            
+            modalBtn.innerText = "認証";
+            modalBtn.onclick = verifyPassword;
+
+        } else if (type === 'vlog') {
+            mTitle.innerText = "再生エラー";
+            mDesc.innerText = "不正な感情波形を検知しました。投稿者は現在、再教育プログラムを受講中です。";
+            mIcon.innerText = "😰";
+        } else if (type === 'qa') {
+            mTitle.innerText = "素晴らしい態度です！";
+            mDesc.innerText = "あなたの幸福スコアは完璧です。その笑顔を絶やさないでください。";
+            mIcon.innerText = "✨";
+        }
+    }
+
+    function verifyPassword() {
+        /*
+            宿主様へ...
+            ささやかなプレゼントを置いておきます。
+
+	    Keyword #1 : 学校
+        */
+        const secretPhrase = "Only sorrow proves we are human.";
+        
+        if(passInput.value === secretPhrase) {
+            mTitle.innerText = "アーカイブ #??? ロック解除";
+            mDesc.innerText = "真実：水道水に混入された『幸福薬』は認知的思考の90%を抑制している。外の世界は荒廃している。目を覚ませ。";
+            mIcon.innerText = "👁️";
+            mTitle.style.color = "#8B0000";
+            
+            passInput.style.display = 'none';
+            modalBtn.innerText = "接続を切る";
+            modalBtn.style.background = "#333";
+            modalBtn.onclick = closeModal;
+        } else {
+            mTitle.innerText = "アクセス拒否";
+            mDesc.innerText = "無効なパスワードです。侵入の試みがログに記録されました。治安維持部隊があなたの位置情報を特定しました。";
+            mIcon.innerText = "🚨";
+            
+            passInput.style.display = 'none';
+            modalBtn.innerText = "運命を受け入れる";
+            modalBtn.style.background = "#8B0000";
+            modalBtn.onclick = closeModal;
+            
+            score = Math.max(0, score - 20);
+            updateState();
+        }
+    }
+
+    function closeModal() {
+        modal.style.display = 'none';
+        mTitle.style.color = "#333";
+    }
+    
+    passInput.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            verifyPassword();
+        }
+    });
+</script>
+
+</body>
+</html>
